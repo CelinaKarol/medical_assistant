@@ -35,16 +35,29 @@
 #         rows = [{"parent": name, "days": len(totals)} for name, totals in per_parent.items()]
 #         return Response(RowExample(rows, many=True).data)
 # -------------------------------------------------------------------------------
-from rest_framework import mixins, viewsets
-from tracker.models import Concept, Conversation
-from tracker.serializers import ConceptSerializer, ConversationSerializer
+from collections import defaultdict
+from datetime import timedelta
 
-class ConceptViewSet(viewsets.ReadOnlyModelViewSet):
-    """Catálogo de conceptos. Gemma los crea mientras lee los mensajes."""
+from django.db.models import Max, Sum
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-    queryset = Concept.objects.all()
-    serializer_class = ConceptSerializer
-
+from .models import Concept, Conversation, Record
+from .serializers import (
+    ConceptSerializer,
+    ConversationSerializer,
+    MessageInputSerializer,
+    RecordQuerySerializer,
+    RecordSerializer,
+    SummaryQuerySerializer,
+    SummaryRowSerializer,
+)
+from .services.conversations import send_message, start_conversation
+from .services.llm import GemmaError
 class ConversationViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -53,3 +66,18 @@ class ConversationViewSet(
 ):
     queryset = Conversation.objects.all()
     serializer_class = ConversationSerializer
+
+    @extend_schema(request=MessageInputSerializer, responses={201: ConversationSerializer})
+    @action(detail=True, methods=["post"])
+
+    def messages(self, request, pk=None):
+        """Envía un mensaje: agrega datos, responde una pregunta o corrige algo."""
+        data = MessageInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            conversation = send_message(self.get_object(), data.validated_data["text"])
+        except GemmaError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response(
+            ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED
+        )

@@ -6,6 +6,10 @@ create database tables.
 
 import json
 from pathlib import Path
+from datetime import time
+
+from typing import Literal
+from pydantic import BaseModel, Field, field_validator 
 
 # --- Example -------------------------------------------------------------------
 # class SchemaExample(BaseModel):
@@ -55,9 +59,3 @@ class ExtractionResult(BaseModel):
     records: list[ExtractedRecord] = []
     questions: list[ExtractedQuestion] = []
     asks_advice: bool = False
-from datetime import time
-import json
-from pathlib import Path
-from typing import Literal
-
-from pydantic import BaseModel, Field, field_validator
