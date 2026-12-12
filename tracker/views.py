@@ -126,3 +126,28 @@ def most_frequent_first(row: dict) -> tuple:
     """Para ordenar: más días primero y, si empatan, por nombre."""
     return -row["days"], row["concept"]
 
+class SummaryView(APIView):
+    @extend_schema(parameters=[SummaryQuerySerializer], responses=SummaryRowSerializer(many=True))
+
+    def get(self, request):
+        query = SummaryQuerySerializer(data = request.query_params)
+        query.is_valid(raise_exception=True)
+        days = query.validated_data["days"]
+        start = timezone.localdate() - timedelta(days=days - 1)
+        daily = (
+            Record.objects.filter(date__gte = start)
+            .values("concept__name", "concept__kind", "concept__unit", "date")
+            .annotate(total = Sum("value"), top = Max("value"))
+        )
+        per_concept = defaultdict(list)
+        for day in daily:
+            if day["concept_kind"] == Concept.Kind.HABIT:
+                value = day["total"]
+            else:
+                value = day["top"]
+            key = (day["concept_name"], day["concept_kind"], day["concept_unit"])
+            per_concept[key].append(value)
+
+        rows = [summary_row(key, values) for key, values in per_concept.items()]
+        rows.sort(key = most_frequent_first)
+        return Response(SummaryRowSerializer(rows, many=True).data)

@@ -60,3 +60,28 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 class MessageInputSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=2000)
+
+class RecordQuerySerializer(serializers.Serializer):
+    date = serializers.DateField(required=False)
+    days = serializers.IntegerField(
+        required=False,
+        default=7,
+        min_value=1,
+        max_value=365
+    )
+
+class SummaryQuerySerializer(serializers.Serializer):
+    days = serializers.IntegerField(
+        required=False,
+        default=30,
+        min_value=1,
+        max_value=365
+    )
+
+class SummaryRowSerializer(serializers.Serializer):
+    concept = serializers.CharField()
+    kind = serializers.CharField()
+    unit = serializers.CharField(allow_blank=True, allow_null=True)
+    days = serializers.IntegerField()
+    average = serializers.FloatField(allow_null=True)
+    highest = serializers.FloatField(allow_null=True)
