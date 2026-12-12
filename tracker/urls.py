@@ -9,12 +9,17 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from tracker.views import ConceptViewSet, ConversationViewSet
+from tracker.views import (ConceptViewSet, 
+                           ConversationViewSet, 
+                           RecordViewSet, 
+                           SummaryView,
+                           )
 
 router = SimpleRouter()
 
 router.register("concepts", ConceptViewSet)
 router.register("conversations", ConversationViewSet)
+router.register("records", RecordViewSet)
 
 urlpatterns = [
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
@@ -23,5 +28,6 @@ urlpatterns = [
         SpectacularSwaggerView.as_view(url_name="schema"),
         name="docs",
     ),
+    path("summary/", SummaryView.as_view(), name="summary")
     *router.urls,
 ]
