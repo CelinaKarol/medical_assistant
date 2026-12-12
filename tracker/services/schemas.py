@@ -28,3 +28,36 @@ PROMPT_PARAMS = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
 MAX_QUESTIONS = PROMPT_PARAMS["max_questions"]
 INTENSITY_MAX = PROMPT_PARAMS["intensity_max"]
 MAX_DAYS_BACK = PROMPT_PARAMS["max_days_back"]
+
+class ExtractedQuestion(BaseModel):
+    concept: str | None = None
+    reason: Literal["missing_quantity", "missing_intensity", "ambiguous"]
+    text: str
+
+class ExtractedRecord(BaseModel):
+    concept: str = Field(min_length=1, max_length=100)
+    kind: Literal["habit", "symptom", "state", "exposure", "measure"]
+    change: Literal["set", "add", "delete"] = "set"
+    value: float | None = Field(default=None, ge=0)
+    unit: str | None = None
+    day_offset: int | None = Field(default=None, ge=-MAX_DAYS_BACK, le=0)
+    start_time: time | None = None
+    end_time: time | None = None
+
+    @field_validator("start_time", "end_time", mode="before")
+    @classmethod
+    def only_hours_and_minutes(cls, value):
+        """Gemma puede enviar "", "08:00:00" u "08:00Z": nos quedamos con HH:MM."""
+        return str(value)[:5] if value else None
+
+class ExtractionResult(BaseModel):
+    intent: Literal["log", "query", "other"]
+    records: list[ExtractedRecord] = []
+    questions: list[ExtractedQuestion] = []
+    asks_advice: bool = False
+from datetime import time
+import json
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator

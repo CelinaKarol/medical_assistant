@@ -35,3 +35,21 @@
 #         rows = [{"parent": name, "days": len(totals)} for name, totals in per_parent.items()]
 #         return Response(RowExample(rows, many=True).data)
 # -------------------------------------------------------------------------------
+from rest_framework import mixins, viewsets
+from tracker.models import Concept, Conversation
+from tracker.serializers import ConceptSerializer, ConversationSerializer
+
+class ConceptViewSet(viewsets.ReadOnlyModelViewSet):
+    """Catálogo de conceptos. Gemma los crea mientras lee los mensajes."""
+
+    queryset = Concept.objects.all()
+    serializer_class = ConceptSerializer
+
+class ConversationViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = Conversation.objects.all()
+    serializer_class = ConversationSerializer

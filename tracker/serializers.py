@@ -19,3 +19,44 @@
 #     days = serializers.IntegerField()
 #     total = serializers.FloatField(allow_null=True)                            # null allowed
 # -------------------------------------------------------------------------------
+
+from rest_framework import serializers
+
+from tracker.models import Concept, Record, Message, Conversation
+
+
+class ConceptSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Concept
+        fields = ["id", "name", "kind", "unit"]
+
+class RecordSerializer(serializers.ModelSerializer):
+    concept_name = serializers.CharField(source="concept.name", read_only=True)
+    kind = serializers.CharField(source="concept.kind", read_only=True)
+    unit = serializers.CharField(source="concept.unit", read_only=True)
+
+    class Meta:
+        model = Record
+        fields = [
+            "id", "concept_name", "kind", "unit",
+            "date", "start_time", "end_time", "value",
+        ]
+
+class MessageSerializer(serializers.ModelSerializer):
+    records = RecordSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Message
+        fields = ["id", "role", "text", "date", "records"]
+
+
+class ConversationSerializer(serializers.ModelSerializer):
+    messages = MessageSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Conversation
+        fields = ["id", "title", "created_at", "messages"]
+
+
+class MessageInputSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=2000)
