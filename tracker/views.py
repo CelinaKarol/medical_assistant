@@ -94,3 +94,35 @@ class ConversationViewSet(
             ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED
         )
 
+class RecordViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    serializer_class = RecordSerializer
+
+    def get_queryset(self):
+        query = RecordQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        end = query.validated_data.get("date") or timezone.localdate()
+        start = end - timedelta(days = query.validated_data["days"] - 1)
+        return (
+            Record.objects.filter(date__gte=start, date__lte = end)
+            .select_related("concept")
+            .order_by("date", "start_time")
+        )
+def summary_row(key: tuple, values: list) -> dict:
+    """Los datos de un concepto: días con registros, promedio y máximo."""
+    name, kind, unit = key
+    known = [value for value in values if value is not None]
+    average = None
+    highest = None
+    if known:
+        average = sum(known) / len(known)
+        highest = max(known)
+    return {
+        "concept": name, "kind": kind, "unit": unit,
+        "days": len(values), "average": average, "highest": highest,
+    }
+
+
+def most_frequent_first(row: dict) -> tuple:
+    """Para ordenar: más días primero y, si empatan, por nombre."""
+    return -row["days"], row["concept"]
+
