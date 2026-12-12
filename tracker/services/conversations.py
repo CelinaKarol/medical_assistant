@@ -8,8 +8,13 @@ is saved and the user can send the same text again.
 from datetime import timedelta
 from decimal import Decimal
 
-from tracker.models import Message, Record, Concept
-from tracker.services.schemas import INTENSITY_MAX, ExtractedRecord
+from django.db import transaction
+from django.utils import timezone
+
+from tracker.models import Message, Record, Concept, Conversation
+from tracker.services.extraction import extract
+from tracker.services.llm import GemmaError
+from tracker.services.schemas import INTENSITY_MAX, MAX_QUESTIONS, ExtractedRecord, ExtractionResult
 from tracker.text import normalize_name
 
 

@@ -58,6 +58,7 @@ from .serializers import (
 )
 from .services.conversations import send_message, start_conversation
 from .services.llm import GemmaError
+
 class ConversationViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -81,3 +82,15 @@ class ConversationViewSet(
         return Response(
             ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED
         )
+    @extend_schema(request=MessageInputSerializer, responses={201: ConversationSerializer})
+    def create(self, request):
+        data = MessageInputSerializer(data = request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            conversation = start_conversation(data.validated_data["text"])
+        except GemmaError as error:
+            return Response({"detail": str(error)}, status = status.HTTP_502_BAD_GATEWAY)
+        return Response(
+            ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED
+        )
+

@@ -6,11 +6,12 @@ with the parameters of extraction.json.
 import re
 from pathlib import Path
 
-from pydantic import json
+from pydantic import ValidationError, json
 
 from tracker.models import Record, Concept
-from tracker.services.schemas import PARAMS_FILE, ExtractionResult
-from tracker.services.llm import ask_gemma
+from tracker.services.schemas import PROMPT_PARAMS, ExtractionResult
+from tracker.services.llm import GemmaError, ask_gemma
+
 
 PROMPT_PARAMS = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
 PROMPTS_DIR = Path(file).resolve().parent.parent / "prompts"
