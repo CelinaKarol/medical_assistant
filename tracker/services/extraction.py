@@ -5,16 +5,15 @@ with the parameters of extraction.json.
 
 import re
 from pathlib import Path
-
-from pydantic import ValidationError, json
+from pydantic import ValidationError
 
 from tracker.models import Record, Concept
 from tracker.services.schemas import PROMPT_PARAMS, ExtractionResult
 from tracker.services.llm import GemmaError, ask_gemma
 
 
-PROMPT_PARAMS = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
-PROMPTS_DIR = Path(file).resolve().parent.parent / "prompts"
+#PROMPT_PARAMS = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
+PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 
 def format_record(record: Record) -> str:
     moment = ""
@@ -73,7 +72,7 @@ def extract(conversation, text, today) -> ExtractionResult:
     raw = ask_gemma(system_prompt, user_prompt, ExtractionResult)
     raw = raw.strip().removeprefix("'''json").removesuffix("'''")
     try:
-        return ExtractionResult.modelvalidate_json(raw)
+        return ExtractionResult.model_validate_json(raw)
 
     except ValidationError as error:
-        raise GemmaError("Gemma no devolvió datos validos: {error}") from error
+        raise GemmaError(f"Gemma no devolvió datos validos: {error}") from error

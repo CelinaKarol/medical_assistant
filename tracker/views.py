@@ -94,6 +94,14 @@ class ConversationViewSet(
             ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED
         )
 
+class ConceptViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = Concept.objects.all()
+    serializer_class = ConceptSerializer
+
 class RecordViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = RecordSerializer
 
