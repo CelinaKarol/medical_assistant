@@ -42,9 +42,13 @@ REPLY_ADVICE = "No puedo darte un diagnóstico ni recomendaciones: para eso cons
 def apply_record(message: Message, item: ExtractedRecord) -> str | None:
     name = normalize_name(item.concept)
     day = message.date + timedelta(days=item.day_offset or 0)
+
     same_day = list(Record.objects.filter(
-        messageconversation=message.conversation, conceptname=name, date=day
+        message__conversation=message.conversation, 
+        concept__name=name, 
+        date=day
     ))
+
     if item.start_time is not None:
         same_time = [r for r in same_day if r.start_time == item.start_time]
         to_complete = [r for r in same_day
@@ -78,7 +82,7 @@ def apply_record(message: Message, item: ExtractedRecord) -> str | None:
         else:
             record.value = value
         unit = (item.unit or "").strip()
-        if concept.Kind in UNIT_KINDS and unit and not concept.unit:
+        if concept.kind in UNIT_KINDS and unit and not concept.unit:
             concept.unit = unit
             concept.save()
     if item.start_time is not None:

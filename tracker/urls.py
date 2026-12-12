@@ -19,7 +19,7 @@ router = SimpleRouter()
 
 router.register("concepts", ConceptViewSet)
 router.register("conversations", ConversationViewSet)
-router.register("records", RecordViewSet)
+router.register("records", RecordViewSet, basename="record")
 
 urlpatterns = [
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
@@ -28,6 +28,6 @@ urlpatterns = [
         SpectacularSwaggerView.as_view(url_name="schema"),
         name="docs",
     ),
-    path("summary/", SummaryView.as_view(), name="summary")
+    path("summary/", SummaryView.as_view(), name="summary"),
     *router.urls,
 ]

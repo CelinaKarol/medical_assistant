@@ -149,11 +149,13 @@ class SummaryView(APIView):
         )
         per_concept = defaultdict(list)
         for day in daily:
-            if day["concept_kind"] == Concept.Kind.HABIT:
+            if day["concept__kind"] == Concept.Kind.HABIT:
                 value = day["total"]
             else:
                 value = day["top"]
-            key = (day["concept_name"], day["concept_kind"], day["concept_unit"])
+            key = (day["concept__name"], 
+                   day["concept__kind"], 
+                   day["concept__unit"])
             per_concept[key].append(value)
 
         rows = [summary_row(key, values) for key, values in per_concept.items()]
